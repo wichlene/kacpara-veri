@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaç Para? · Günün sepeti</title>
+<meta name="claude:search" content="Kaç Para?, gerçek ürünlerin bugünkü ve 10 yıl önceki fiyatını tahmin ettiğin günlük bir oyun. Her tahminden sonra ürünün 2016'dan bugüne kaynaklı fiyat grafiği, kaç kat arttığı ve yıl yıl değerleri gösterilir. Wordle ve Costcodle tarzında, paylaşılabilir emoji sonuç ve seri içerir. Sarı fiyat etiketi markalı, sade beyaz kartlı arayüz.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffd60a">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--y:#ffd60a;--ink:light-dark(#141414,#f2f2f0);--bg:light-dark(#f4f3ef,#0f0f0e);--card:light-dark(#fff,#1a1a19);--line:light-dark(#e3e1da,#2c2c2a);--mute:light-dark(#6b6a64,#a3a29b);--soft:light-dark(#f7f6f2,#222220);--red:#e5322d;--ok:#16a34a;--mid:#f59e0b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif}
+button{font:inherit;cursor:pointer;border-radius:12px;min-height:48px;border:0}
+button:focus-visible,input:focus-visible,a:focus-visible,circle:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+main{max-width:600px;margin:0 auto;padding:0 16px 56px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--y);color:#141414}
+.top{max-width:600px;margin:0 auto;padding:16px 16px 12px;display:flex;align-items:center;gap:12px}
+.brand{flex:1;display:flex;align-items:center;gap:10px}
+.brand svg{flex:none}
+.brand h1{margin:0;font-size:30px;line-height:1.05;font-weight:800;letter-spacing:-.6px}
+.brand small{display:block;font-size:13px;font-weight:500;opacity:.75}
+.score{text-align:right}
+.score b{display:block;font:800 26px/1 "Inter Tight";font-variant-numeric:tabular-nums}
+.score small{font-size:12px;opacity:.7}
+.prog{max-width:600px;margin:0 auto;padding:0 16px 16px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.prog i{height:6px;border-radius:6px;background:rgba(0,0,0,.14)}
+.prog i.on{background:#141414}.prog i.g{background:var(--ok)}.prog i.m{background:var(--mid)}.prog i.b{background:var(--red)}
+</style>
+<header>
+  <div class="top">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M4 6h15l11 11-13 13L4 17z" fill="#141414"/><circle cx="11" cy="12" r="2.6" fill="#ffd60a"/></svg>
+      <div><h1>Kaç Para?</h1><small id="sub">Günün sepeti</small></div>
+    </div>
+    <div class="score"><b id="pts">0</b><small id="max">/ 1200 puan</small></div>
+  </div>
+  <div class="prog" id="prog"></div>
+</header>
+
+<style>
+.card{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05)}
+.hero{display:flex;align-items:center;gap:16px;padding:20px 20px 0}
+.ic{width:72px;height:72px;border-radius:18px;background:var(--y);display:grid;place-items:center;flex:none}
+.ic svg{width:40px;height:40px}
+.ic img{width:100%;height:100%;object-fit:contain;border-radius:18px;background:#fff;padding:6px}
+.cat{font-size:13px;font-weight:600;color:var(--mute)}
+.hero h2{margin:2px 0 0;font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-.4px}
+.spec{display:flex;flex-wrap:wrap;gap:6px;padding:14px 20px 0}
+.spec span{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:500}
+.pad{padding:20px}
+.q{font:700 18px "Inter Tight";margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.q em{font-style:normal;font-size:12px;font-weight:600;background:var(--ink);color:var(--card);border-radius:6px;padding:2px 7px}
+.field{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:14px;background:var(--soft);padding:0 16px}
+.field:focus-within{border-color:var(--ink);background:var(--card)}
+.field input{flex:1;border:0;background:transparent;color:var(--ink);font:800 30px "Inter Tight";height:64px;width:100%;font-variant-numeric:tabular-nums}
+.field input:focus{outline:0}
+.field span{font:700 22px "Inter Tight";color:var(--mute)}
+.words{font-size:13px;color:var(--mute);min-height:20px;margin:6px 2px 0}
+.go{width:100%;margin-top:12px;background:var(--ink);color:var(--card);font:700 17px "Inter Tight"}
+.go:disabled{opacity:.35;cursor:default}
+</style>
+<main>
+<section class="card" id="card" aria-live="polite">
+  <div class="hero"><div class="ic" id="icon"></div><div><div class="cat" id="cat"></div><h2 id="iname"></h2></div></div>
+  <div class="spec" id="spec"></div>
+  <div class="pad" id="stage"></div>
+</section>
+
+<style>
+.rev{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;animation:in .3s ease;background:var(--soft)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.rh{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--mute)}
+.badge{font:800 14px "Inter Tight";color:#fff;border-radius:8px;padding:3px 9px}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.cmp small{display:block;font-size:12px;color:var(--mute)}
+.cmp b{font:800 22px/1.15 "Inter Tight";font-variant-numeric:tabular-nums}
+.diff{font-size:14px;margin:8px 0 0}
+.chart{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;background:var(--card);animation:in .3s ease}
+.chart h3{margin:0;font-size:15px;font-weight:700;color:var(--mute)}
+.kat{display:flex;align-items:baseline;gap:8px;margin:2px 0 10px;flex-wrap:wrap}
+.kat b{font:800 40px/1 "Inter Tight";color:var(--red);letter-spacing:-1px}
+.kat span{font-weight:600}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px;margin-left:auto}
+.seg button{min-height:32px;padding:0 10px;font-size:13px;font-weight:600;background:transparent;color:var(--mute);border-radius:8px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.plot{width:100%;height:220px;display:block;overflow:visible}
+.plot text{font:600 11px Inter;fill:var(--mute)}
+.plot .lbl{font:800 13px "Inter Tight";fill:var(--ink)}
+.plot circle{cursor:pointer}
+.tip{min-height:42px;font-size:14px;margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--soft)}
+.tip b{font-family:"Inter Tight"}
+.src{font-size:12px;color:var(--mute);margin:8px 0 0}
+.src a{color:inherit}
+.next{width:100%;background:var(--red);color:#fff;font:700 17px "Inter Tight";min-height:54px}
+</style>
+
+<style>
+#end[hidden],#card[hidden]{display:none}
+.res{margin-top:18px;background:var(--ink);color:var(--card);border-radius:20px;padding:24px;text-align:center}
+.res h2{margin:0;font-size:22px;font-weight:700;opacity:.8}
+.res .s{font:800 64px/1 "Inter Tight";margin:8px 0 4px;letter-spacing:-2px}
+.res .s small{font-size:22px;opacity:.6;letter-spacing:0}
+.res p{margin:0;opacity:.8}
+.grid{display:grid;gap:8px;margin-top:14px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.row b{font:700 15px "Inter Tight"}
+.row .k{font:800 18px "Inter Tight";color:var(--red);text-align:right}
+.row .bar{grid-column:1/-1;height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.row .bar i{display:block;height:100%;background:var(--red)}
+.row small{grid-column:1/-1;color:var(--mute);font-size:12px}
+.share{width:100%;margin-top:14px;background:var(--y);color:#141414;font:800 17px "Inter Tight";min-height:54px}
+.cd{text-align:center;color:var(--mute);margin:14px 0 0;font-size:14px}
+.cd b{color:var(--ink);font-variant-numeric:tabular-nums}
+details{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--mute)}
+details summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:28px}
+details h4{margin:12px 0 4px;color:var(--ink);font-size:13px}
+details a{color:inherit}
+.scroll{overflow-x:auto}
+.yt{border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.yt td,.yt th{padding:3px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.yt th{color:var(--ink);font-weight:600}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,90px);background:var(--ink);color:var(--card);font-weight:600;padding:12px 18px;border-radius:12px;transition:transform .2s;z-index:9}
+#toast.on{transform:translate(-50%,0)}
+</style>
+<section id="end" hidden aria-live="polite">
+  <div class="res"><h2 id="eT"></h2><div class="s" id="eS"></div><p id="eSub"></p></div>
+  <h3 style="font:800 20px 'Inter Tight';margin:22px 0 0">Fiyatlar ne kadar değişti?</h3>
+  <div class="grid" id="rows"></div>
+  <button class="share" id="bShare">Sonucu kopyala</button>
+  <p class="cd">Yarının sepeti: <b id="cd">--:--:--</b></p>
+</section>
+<details id="data"><summary>Veriler ve kaynaklar</summary><div id="srcs"></div><p style="margin:12px 0 0">Market ürünlerinin fiyatı marketfiyati.org.tr verisinden, seçili bölgedeki zincir marketlerin ortanca fiyatıdır ve her gece güncellenir. Uzun dönem serileri haber kaynaklarından derlenmiştir; nokta üstüne dokununca tarih görünür.</p></details>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+// Sunucu her gece today.json üretir. Açılamazsa (ör. önizleme) gömülü yedek sepet kullanılır.
+const FALLBACK=null;/*FALLBACK*/
+const S_=`fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"`;
+const IC={
+ "Fırın":`<svg viewBox="0 0 40 40"><path d="M6 25c0-9 6-14 14-14s14 5 14 14c0 3-2 4-5 4H11c-3 0-5-1-5-4z" ${S_}/><path d="M14 18l3 5M20 16l3 5M26 18l2 4" ${S_}/></svg>`,
+ "Akaryakıt":`<svg viewBox="0 0 40 40"><rect x="8" y="7" width="16" height="27" rx="2.5" ${S_}/><path d="M11 13h10v7H11zM24 14h4l4 4v11a2.5 2.5 0 0 1-5 0v-6h-3" ${S_}/></svg>`,
+ "Ulaşım":`<svg viewBox="0 0 40 40"><rect x="5" y="10" width="30" height="20" rx="3" ${S_}/><path d="M5 16h30M10 25h7" ${S_}/></svg>`,
+ "Otomobil":`<svg viewBox="0 0 40 40"><path d="M5 26v-5l4-1.5 4-6h14l5 6 3 1.5v5z" ${S_}/><circle cx="12" cy="27" r="3" ${S_} fill="#ffd60a"/><circle cx="28" cy="27" r="3" ${S_} fill="#ffd60a"/></svg>`,
+ "Telefon":`<svg viewBox="0 0 40 40"><rect x="12" y="4" width="16" height="32" rx="4" ${S_}/><path d="M17.5 8h5M19 31h2" ${S_}/></svg>`,
+ _:`<svg viewBox="0 0 40 40"><path d="M6 10h18l10 10-12 12L6 22z" ${S_}/><circle cx="13" cy="16" r="2.5" ${S_}/></svg>`};
+const icon=it=>it.img?`<img src="${esc(it.img)}" alt="" onerror="this.replaceWith(document.createRange().createContextualFragment(window.__ic))">`:(IC[it.cat]||IC._);
+window.__ic=IC._;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const tday=()=>new Date(Date.now()+3*36e5).toISOString().slice(0,10);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt=n=>n>=1000?Math.round(n).toLocaleString('tr-TR'):n.toLocaleString('tr-TR',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const short=n=>n>=1e6?(n/1e6).toLocaleString('tr-TR',{maximumFractionDigits:2})+' mn':n>=1e3?(n/1e3).toLocaleString('tr-TR',{maximumFractionDigits:1})+' bin':fmt(n);
+const parse=s=>{s=String(s).trim().toLowerCase().replace(/\s|₺|tl/g,'');let m=1;if(/milyon$/.test(s)){m=1e6;s=s.replace(/milyon$/,'')}else if(/bin$/.test(s)){m=1e3;s=s.replace(/bin$/,'')}s=s.replace(/\./g,'').replace(',','.');const v=parseFloat(s);return isFinite(v)&&v>0?v*m:NaN};
+const pts=(g,a)=>Math.max(0,Math.round(100*(1-Math.abs(Math.log(g/a))/Math.log(2.5))));
+const col=p=>p>=80?'var(--ok)':p>=45?'var(--mid)':'var(--red)';
+const sq=p=>p>=80?'🟩':p>=45?'🟨':'🟥';
+const tms=t=>/^\d{4}$/.test(t)?Date.UTC(+t,6,1):Date.parse(t+'T00:00:00Z');
+const tlab=t=>/^\d{4}$/.test(t)?t:t.slice(0,4);
+function change(it){if(!it.old)return null;const f=it.now.v/it.old.v;return f>=1.5?{big:f.toLocaleString('tr-TR',{maximumFractionDigits:f<10?1:0})+' kat',txt:'pahalandı',f}:{big:(f>=1?'+':'')+((f-1)*100).toLocaleString('tr-TR',{maximumFractionDigits:0})+'%',txt:f>=1?'arttı':'ucuzladı',f}}
+function words(v){if(v>=1e6)return(v/1e6).toLocaleString('tr-TR',{maximumFractionDigits:2})+' milyon lira';if(v>=1e3)return(v/1e3).toLocaleString('tr-TR',{maximumFractionDigits:1})+' bin lira';return fmt(v)+' lira'}
+
+let B=null,ITEMS=[],N=0,MAX=0,S,meta=Object.assign({streak:0,last:''},store.get('kp4-meta',{})),logScale=false,sel=0;
+const fresh=()=>({day:B.date,i:0,step:0,g:[],done:false});
+const total=()=>S.g.reduce((s,x)=>s+(x?.p1||0)+(x?.p2||0),0);
+const prevDay=d=>new Date(Date.parse(d+'T00:00:00Z')-864e5).toISOString().slice(0,10);
+function save(){store.set('kp4-day',S);store.set('kp4-meta',meta);window.claude?.hot?.snapshot?.(()=>({S}))}
+function verdict(g,a){const d=(g-a)/a*100;if(Math.abs(d)<3)return'Kuruşu kuruşuna.';return`Tahminin gerçeğin %${Math.abs(d).toLocaleString('tr-TR',{maximumFractionDigits:0})} ${d>0?'üstünde':'altında'}.`}
+function revHtml(lbl,g,a,p,d){return`<div class="rev"><div class="rh"><span>${lbl}</span><span class="badge" style="background:${col(p)}">+${p}</span></div><div class="cmp"><div><small>Senin tahminin</small><b>${fmt(g)} ₺</b></div><div><small>Gerçek · ${esc(d)}</small><b>${fmt(a)} ₺</b></div></div><p class="diff">${verdict(g,a)}</p></div>`}
+const oldQ=it=>it.kind==='ikonik'?`Peki ${tlab(it.old.t)}'da?`:`Peki ${esc(it.old.note)} tarihinde?`;
+
+function render(){
+  $('prog').style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`;
+  $('prog').innerHTML=ITEMS.map((it,k)=>{const x=S.g[k];let c='';const done=x&&(it.old?x.p2!=null:x.p1!=null);if(done){const a=it.old?(x.p1+x.p2)/2:x.p1;c=a>=80?'g':a>=45?'m':'b'}else if(k===S.i&&!S.done)c='on';return`<i class="${c}"></i>`}).join('');
+  $('pts').textContent=total();$('max').textContent='/ '+MAX+' puan';
+  $('sub').textContent='Sepet #'+B.no+' · '+(S.done?'tamamlandı':(S.i+1)+'. ürün / '+N);
+  if(S.done){$('card').hidden=true;showEnd();return}
+  $('card').hidden=false;$('end').hidden=true;
+  const it=ITEMS[S.i],x=S.g[S.i]||{},last=it.old?2:1;
+  $('icon').innerHTML=icon(it);$('cat').textContent=it.cat;$('iname').textContent=it.name;
+  $('spec').innerHTML=it.tags.map(t=>`<span>${esc(t)}</span>`).join('');
+  let h='';
+  if(S.step>=1)h+=revHtml('Bugünkü fiyat',x.g1,it.now.v,x.p1,it.now.note);
+  if(S.step>=2)h+=revHtml(it.kind==='ikonik'?'10 yıl önce':'Geçmiş fiyat',x.g2,it.old.v,x.p2,it.old.note);
+  if(S.step===last){const ch=change(it);
+    h+=`<div class="chart"><div style="display:flex;align-items:center;gap:8px"><h3>Fiyat geçmişi</h3><span class="seg" role="group" aria-label="Ölçek"><button data-sc="0" aria-pressed="${!logScale}">Doğrusal</button><button data-sc="1" aria-pressed="${logScale}">Log</button></span></div>
+    ${ch?`<div class="kat"><b>${ch.big}</b><span>${tlab(it.old.t)}'dan bu yana ${ch.txt}</span></div>`:`<div class="kat"><span>Bu ürünü takip etmeye yeni başladık; grafik her gün uzayacak.</span></div>`}
+    <svg class="plot" id="plot" role="img" aria-label="${esc(it.name)} fiyat grafiği"></svg><p class="tip" id="tip"></p>
+    ${ch&&ch.f>=1.5?`<p class="diff">Bugünkü ${fmt(it.now.v)} ₺ ile ${tlab(it.old.t)}'da <b>${Math.floor(ch.f).toLocaleString('tr-TR')} ${esc(it.unit)}</b> alırdın.</p>`:''}
+    <p class="src">Kaynak: ${it.src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p></div>
+    <button class="next" id="bNext">${S.i<N-1?'Sonraki ürün':'Sonucu gör'}</button>`}
+  else{const q=S.step===0?['Bugün kaç para?','Bugün']:[oldQ(it),tlab(it.old.t)];
+    h+=`<p class="q"><em>${q[1]}</em>${q[0]}</p><label class="field"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="${q[0]}"><span>₺</span></label><p class="words" id="words">1,5 · 45 bin · 1,2 milyon gibi yazabilirsin</p><button class="go" id="bGo" disabled>Tahmini gönder</button>`}
+  $('stage').innerHTML=h;
+  const inp=$('ans');
+  if(inp){inp.focus({preventScroll:true});
+    inp.addEventListener('input',()=>{const v=parse(inp.value);$('bGo').disabled=!isFinite(v);$('words').textContent=isFinite(v)?'≈ '+words(v):'1,5 · 45 bin · 1,2 milyon gibi yazabilirsin'});
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')guess()})}
+  $('bGo')?.addEventListener('click',guess);$('bNext')?.addEventListener('click',next);
+  document.querySelectorAll('[data-sc]').forEach(b=>b.addEventListener('click',()=>{logScale=b.dataset.sc==='1';document.querySelectorAll('[data-sc]').forEach(o=>o.setAttribute('aria-pressed',o===b));draw()}));
+  if($('plot')){sel=it.series.length-1;draw();plotRO.observe($('plot'))}
+}
+
+const plotRO=new ResizeObserver(()=>draw());
+function draw(){
+  const svg=$('plot');if(!svg)return;const it=ITEMS[S.i],P=it.series,w=svg.clientWidth||320,h=220,L=8,R=8,T=26,B_=22;
+  const t0=tms(P[0].t),t1=Math.max(tms(P.at(-1).t),t0+864e5);
+  const vmax=Math.max(...P.map(p=>p.v)),vmin=Math.min(...P.map(p=>p.v));
+  const X=t=>L+(tms(t)-t0)/(t1-t0)*(w-L-R);
+  const Yv=v=>logScale?T+(1-(Math.log(v)-Math.log(vmin*0.8))/(Math.log(vmax*1.05)-Math.log(vmin*0.8)))*(h-T-B_):T+(1-v/(vmax*1.05))*(h-T-B_);
+  const d=P.map((p,k)=>(k?'L':'M')+X(p.t).toFixed(1)+' '+Yv(p.v).toFixed(1)).join(' ');
+  const area=d+` L${X(P.at(-1).t).toFixed(1)} ${h-B_} L${X(P[0].t).toFixed(1)} ${h-B_} Z`;
+  const y0=new Date(t0).getUTCFullYear(),y1=new Date(t1).getUTCFullYear(),years=[];for(let y=y0;y<=y1;y++)years.push(y);
+  let g=`<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5322d" stop-opacity=".28"/><stop offset="1" stop-color="#e5322d" stop-opacity="0"/></linearGradient></defs><line x1="${L}" x2="${w-R}" y1="${h-B_}" y2="${h-B_}" stroke="var(--line)"/>`;
+  if(years.length>1)g+=years.filter((y,k)=>w>420||k%2===0||y===y1).map(y=>{const x=L+(Math.max(Date.UTC(y,6,1),t0)-t0)/(t1-t0)*(w-L-R);return`<text x="${Math.min(Math.max(x,14),w-14)}" y="${h-4}" text-anchor="middle">${y===y0||y===y1?y:"'"+String(y).slice(2)}</text>`}).join('');
+  else g+=`<text x="${L}" y="${h-4}">${esc(P[0].note)}</text><text x="${w-R}" y="${h-4}" text-anchor="end">${esc(P.at(-1).note)}</text>`;
+  g+=`<path d="${area}" fill="url(#ga)"/><path d="${d}" fill="none" stroke="#e5322d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const r=P.length>40?2.5:4.5;
+  g+=P.map((p,k)=>`<circle cx="${X(p.t)}" cy="${Yv(p.v)}" r="${k===sel?7:r}" fill="${k===sel?'#e5322d':'var(--card)'}" stroke="#e5322d" stroke-width="2.5" tabindex="0" data-k="${k}" aria-label="${esc(p.note)}: ${fmt(p.v)} lira"/>`).join('');
+  g+=`<text class="lbl" x="${X(P[0].t)}" y="${Yv(P[0].v)-12}" text-anchor="start">${short(P[0].v)} ₺</text>`;
+  if(P.length>1)g+=`<text class="lbl" x="${X(P.at(-1).t)}" y="${Yv(P.at(-1).v)-12}" text-anchor="end">${short(P.at(-1).v)} ₺</text>`;
+  svg.innerHTML=g;
+  svg.querySelectorAll('circle').forEach(c=>{const f=()=>{sel=+c.dataset.k;draw()};c.addEventListener('click',f);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
+  const p=P[sel],pr=P[sel-1];
+  $('tip').innerHTML=`<b>${fmt(p.v)} ₺</b> · ${esc(p.note)}${pr?` · öncekine göre <b>${(p.v/pr.v).toLocaleString('tr-TR',{maximumFractionDigits:2})}×</b>`:''}<br><span style="color:var(--mute);font-size:12px">Noktalara dokunarak gez</span>`;
+}
+
+function guess(){
+  const v=parse($('ans').value);if(!isFinite(v))return;
+  const it=ITEMS[S.i],x=S.g[S.i]=S.g[S.i]||{};
+  if(S.step===0){x.g1=v;x.p1=pts(v,it.now.v);S.step=1}else{x.g2=v;x.p2=pts(v,it.old.v);S.step=2}
+  save();render();
+}
+function next(){plotRO.disconnect();if(S.i<N-1){S.i++;S.step=0}else{S.done=true;if(meta.last!==S.day){meta.streak=meta.last===prevDay(S.day)?meta.streak+1:1;meta.last=S.day}}save();render();scrollTo({top:0,behavior:'smooth'})}
+function showEnd(){
+  const t=total();$('end').hidden=false;
+  $('eT').textContent=t>=MAX*.8?'Piyasa kurdu':t>=MAX*.6?'Fiyatlara hâkimsin':t>=MAX*.4?'Fena değil':'Zaman yolcusu musun?';
+  $('eS').innerHTML=t+`<small> / ${MAX}</small>`;$('eSub').textContent=meta.streak+' günlük seri';
+  const fs=ITEMS.map(i=>i.old?i.now.v/i.old.v:1),m=Math.max(...fs,1.01);
+  $('rows').innerHTML=ITEMS.map((i,k)=>{const x=S.g[k]||{},ch=change(i);return`<div class="row"><b>${esc(i.name)}</b><span class="k">${ch?ch.big:'yeni'}</span><div class="bar"><i style="width:${Math.max(2,fs[k]/m*100)}%"></i></div><small>${i.old?`${fmt(i.old.v)} ₺ (${esc(i.old.note)}) → `:''}${fmt(i.now.v)} ₺ · ${sq(x.p1)}${i.old?sq(x.p2):''} ${(x.p1||0)+(x.p2||0)} puan</small></div>`}).join('');
+}
+function shareText(){return`Kaç Para? #${B.no} · ${total()}/${MAX}\n`+ITEMS.map((i,k)=>{const x=S.g[k]||{},ch=change(i);return sq(x.p1)+(i.old?sq(x.p2):'')+' '+i.name+(ch?' ('+ch.big+')':'')}).join('\n')+`\n🔥 ${meta.streak} gün\nSen kaç puan alırsın?`}
+$('bShare').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shareText());toast('Kopyalandı, gruba yapıştır')}catch(e){toast('Kopyalanamadı')}});
+function sources(){$('srcs').innerHTML=ITEMS.map(i=>`<h4>${esc(i.name)}</h4><div class="scroll"><table class="yt"><tr>${i.series.slice(-12).map(p=>`<th>${esc(p.note)}</th>`).join('')}</tr><tr>${i.series.slice(-12).map(p=>`<td>${fmt(p.v)}</td>`).join('')}</tr></table></div><p style="margin:4px 0 0">${i.src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`).join('')}
+addEventListener('claude:export',e=>e.detail.setRows('#data',ITEMS.map(i=>({'Ürün':i.name,'Bugün':fmt(i.now.v),'Geçmiş':i.old?fmt(i.old.v)+' ('+i.old.note+')':'','Kaynak':i.src.map(s=>s[1]).join(' ')}))));
+function tick(){const s=Math.floor((864e5-((Date.now()+3*36e5)%864e5))/1e3);$('cd').textContent=[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':');if(B&&B.date<tday())load()}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
+
+let hotData=null;
+async function load(){
+  try{const r=await fetch('today.json?d='+tday(),{cache:'no-cache'});if(!r.ok)throw 0;B=await r.json()}catch(e){B=FALLBACK}
+  if(!B){$('stage').innerHTML='<p>Günün sepeti yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.</p>';return}
+  ITEMS=B.items;N=ITEMS.length;MAX=ITEMS.reduce((s,i)=>s+(i.old?200:100),0);
+  const sv=hotData?.S||store.get('kp4-day',null);hotData=null;
+  S=sv&&sv.day===B.date&&sv.g.length<=N?sv:fresh();sources();render();
+}
+function start(d){hotData=d;$('stage').innerHTML='<p style="color:var(--mute)">Günün sepeti yükleniyor…</p>';load();tick();setInterval(tick,1000)}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

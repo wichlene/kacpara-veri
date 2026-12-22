@@ -1,0 +1,13 @@
+{
+  "name": "kacpara-veri",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kaç Para? oyunu için gece çalışan fiyat toplayıcı ve günlük sepet üreticisi",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "topla": "node scripts/collect.mjs",
+    "sepet": "node scripts/build.mjs",
+    "test": "rm -rf /tmp/kp-test && cp -r . /tmp/kp-test && cd /tmp/kp-test && rm -rf data/state.json data/history data/daily data/used.json && MOCK=test/fixture.json node scripts/collect.mjs && node scripts/build.mjs"
+  }
+}

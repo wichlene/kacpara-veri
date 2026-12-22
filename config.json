@@ -1,0 +1,18 @@
+{
+  "marketfiyati": {
+    "baseUrl": "https://api.marketfiyati.org.tr",
+    "center": { "name": "İstanbul Kadıköy", "latitude": 40.9901, "longitude": 29.0287 },
+    "distanceKm": 5,
+    "pageSize": 100,
+    "maxPagesPerCategory": 5,
+    "delayMs": 1500,
+    "maxProducts": 20000
+  },
+  "userAgent": "KacParaVeriToplayici/1.0 (+iletisim: BURAYA-EPOSTA-ADRESINI-YAZ)",
+  "basket": {
+    "size": 6,
+    "iconicPerDay": 1,
+    "minPrice": 5
+  },
+  "timezoneOffsetHours": 3
+}
